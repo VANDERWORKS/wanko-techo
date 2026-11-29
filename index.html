@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>わんこ手帳</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="わんこ手帳">
+<meta name="theme-color" content="#f4b63f">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-512.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: やさしく実用的。毎日開く飼い主さんの手帳
+   IDEA: 動物病院でもらう「ペット手帳」— 表紙の色帯と、中のきちんとした記入欄
+   PICTURE: 道具そのもの。上に小さな犬の顔、すぐ下に記録ボタン
+   COLOUR and TYPE: はちみつ色の帯 + 墨色 + 首輪の赤。M PLUS Rounded 1c
+   LAYOUT: 縦1カラム、下にタブ。片手の親指で届く位置にボタン */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#17140f);--ink:light-dark(#2a2118,#f3ece2);--sub:light-dark(#7a6c5c,#b7a993);
+--band:light-dark(#f4b63f,#3a2c12);--bandink:light-dark(#2a2118,#ffd98a);
+--tile:light-dark(#fbf3e3,#241f17);--line:light-dark(#eadcc2,#3a3226);--red:light-dark(#d9442f,#ff7a63);--ok:light-dark(#2f7a5a,#7fd3ad)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;overflow-x:clip;touch-action:manipulation;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button,input,textarea,select{font:inherit;color:inherit;touch-action:manipulation}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+header{background:var(--band);color:var(--bandink);padding:calc(14px + env(safe-area-inset-top)) max(5vw,16px) 18px;display:flex;align-items:center;gap:14px}
+header svg{width:64px;height:64px;flex:none}
+header h1{margin:0;font-size:28px;line-height:1.1;font-weight:800}
+header p{margin:2px 0 0;font-size:14px;opacity:.85}
+main{max-width:640px;margin:0 auto;padding:0 max(4vw,14px)}
+section{display:none}section.on{display:block}
+h2{font-size:19px;margin:26px 0 10px;font-weight:800}
+.sample{margin:14px 0 0;padding:10px 12px;border-radius:12px;background:var(--tile);font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.daynav{display:flex;align-items:center;justify-content:space-between;margin:16px 0 4px}
+.daynav b{font-size:20px}
+.ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:20px}
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.quick button{height:68px;border-radius:16px;border:0;background:var(--tile);font-weight:700;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.quick button:active{transform:scale(.96)}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+.count{font-size:12px;color:var(--sub);font-weight:400}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.log li span.t{flex:1}
+.log input[type=time]{width:118px;border:0;background:none;font-size:16px;padding:6px 0}
+.x{width:40px;height:40px;border:0;background:none;color:var(--sub);font-size:22px}
+.empty{color:var(--sub);font-size:14px;padding:10px 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--bg);font-size:15px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+label.f{display:block;margin:10px 0}
+label.f span{display:block;font-size:13px;color:var(--sub);margin-bottom:3px}
+input.i,textarea.i,select.i{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px}
+textarea.i{min-height:90px;resize:vertical}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.card{background:var(--tile);border-radius:16px;padding:6px 14px 10px;margin:10px 0;position:relative}
+.card .x{position:absolute;top:4px;right:2px}
+.card label.f:first-of-type{margin-right:36px}
+.badge{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:10px;background:var(--bg);margin-top:4px}
+.badge.warn{color:var(--red)}.badge.ok{color:var(--ok)}
+.add{width:100%;min-height:48px;border-radius:14px;border:2px dashed var(--line);background:none;font-weight:700;color:var(--sub)}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:700}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.card.ask{padding-top:12px}.card.ask b{display:block;margin-right:36px;font-size:17px}.card.ask label.f{margin-right:0}
+.card.ask.done{background:none;border:1px solid var(--line)}
+h3.sub{font-size:15px;margin:18px 0 4px;color:var(--sub)}
+.addline{display:flex;gap:8px;margin-top:8px}
+.addline input{flex:1}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--sub);font-weight:400}
+td.n{text-align:right;white-space:nowrap}
+.bad{color:var(--red);font-weight:700}
+.note{font-size:13px;color:var(--sub)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs a{flex:1;text-align:center;padding:10px 0 12px;color:var(--sub);text-decoration:none;font-weight:700;font-size:14px}
+nav.tabs a.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--red)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end;z-index:9}
+.sheet.on{display:flex}
+.sheet>div{width:100%;max-width:640px;margin:0 auto;background:var(--bg);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 12px;font-size:18px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 6px 6px 16px;display:none;align-items:center;gap:10px;z-index:8;font-size:14px;white-space:nowrap}
+.toast.on{display:flex}.toast button{background:none;border:0;color:var(--band);font-weight:800;min-height:40px;padding:0 10px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:5.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5em;margin-inline-start:-5.5em;color:var(--sub);font-size:12px}.stack td:empty{display:none}.stack td.dt{padding-inline-start:0;font-weight:700}}
+@media(prefers-reduced-motion:reduce){.quick button:active{transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 64 64" aria-hidden="true">
+    <ellipse cx="32" cy="58" rx="20" ry="3.5" fill="#000" opacity=".12"/>
+    <path d="M12 20c-6 4-7 18-1 22 4 3 7-6 8-12z" fill="#8a5a2b"/>
+    <path d="M52 20c6 4 7 18 1 22-4 3-7-6-8-12z" fill="#8a5a2b"/>
+    <circle cx="32" cy="32" r="20" fill="#d9a066"/>
+    <path d="M18 24c4-8 24-8 28 0-6-3-22-3-28 0z" fill="#f0c48e" opacity=".8"/>
+    <ellipse cx="32" cy="42" rx="11" ry="8" fill="#f6dcb6"/>
+    <circle cx="24" cy="31" r="2.8" fill="#2a2118"/><circle cx="40" cy="31" r="2.8" fill="#2a2118"/>
+    <circle cx="25" cy="30" r=".9" fill="#fff"/><circle cx="41" cy="30" r=".9" fill="#fff"/>
+    <ellipse cx="32" cy="38" rx="3.6" ry="2.6" fill="#2a2118"/>
+    <path d="M28 43q4 3 8 0" stroke="#2a2118" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <path d="M16 50q16 7 32 0" stroke="#d9442f" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <circle cx="32" cy="54" r="3" fill="#f4b63f"/>
+  </svg>
+  <div><h1 id="hName">わんこ手帳</h1><p id="hSub"></p></div>
+</header>
+
+<main>
+  <div id="sampleBar"></div>
+
+  <section id="today">
+    <div class="daynav">
+      <button class="ib" data-act="prev" aria-label="前の日">‹</button>
+      <b id="dayLabel"></b>
+      <button class="ib" data-act="next" aria-label="次の日">›</button>
+    </div>
+    <div class="quick" id="quick"></div>
+    <h2>この日の記録</h2>
+    <ul class="log" id="log"></ul>
+    <h2>体調</h2>
+    <div class="chips" id="mood"></div>
+    <div class="row2">
+      <label class="f"><span>体重（kg）</span><input class="i" id="dW" data-d="w" inputmode="decimal" placeholder="例 4.2"></label>
+      <div></div>
+    </div>
+    <label class="f"><span>その他メモ（気になったこと・食べたものなど）</span><textarea class="i" id="dMemo" data-d="memo"></textarea></label>
+  </section>
+
+  <section id="vet">
+    <h2>病院で聞きたいこと</h2>
+    <div class="addline"><input class="i" id="askIn" placeholder="例 最近よく足をなめる"><button class="btn" data-act="askAdd">追加</button></div>
+    <div id="asks"></div>
+    <p id="qaLink"></p>
+
+    <h2>最近のようす</h2>
+    <p class="note">受診のとき、この表を先生に見せられます。記録がある日だけ並びます。</p>
+    <div class="chips" id="rng"></div>
+    <div class="row2" id="rngC" hidden><label class="f"><span>いつから</span><input class="i" type="date" id="rFrom"></label><label class="f"><span>いつまで</span><input class="i" type="date" id="rTo"></label></div>
+    <p class="note" id="rngInfo"></p>
+    <table class="stack" id="week"></table>
+
+    <h2>ワクチン・予防</h2>
+    <div id="vacs"></div>
+    <h2>飲んでいる薬</h2>
+    <div id="meds"></div>
+    <h2>通院の記録</h2>
+    <div id="visits"></div>
+  </section>
+
+  <section id="qa">
+    <h2>質問ノート</h2>
+    <p class="note">病院で聞いたことと先生の回答を、新しい順に残しています。</p>
+    <input class="i" id="qaQ" type="search" placeholder="ことばで探す（例 歯、ごはん）">
+    <div id="qaList"></div>
+  </section>
+
+  <section id="info">
+    <div id="forms"></div>
+    <h2>バックアップ</h2>
+    <p class="note">データはこのスマホのブラウザの中だけに保存されます。機種変更の前や、ときどき「コピー」してメモ帳などに残しておくと安心です。</p>
+    <p class="chips"><button class="btn" data-act="exp">データをコピー</button><button class="btn ghost" data-act="imp" id="impBtn">貼り付けて復元</button></p>
+    <textarea class="i" id="bk" placeholder="ここにバックアップの文字が入ります／復元するときはここに貼り付け"></textarea>
+  </section>
+</main>
+
+<nav class="tabs">
+  <a href="#today" data-tab="today">今日</a>
+  <a href="#vet" data-tab="vet">病院</a>
+  <a href="#qa" data-tab="qa">質問ノート</a>
+  <a href="#info" data-tab="info">情報</a>
+</nav>
+
+<div class="sheet" id="sheet"><div><h3 id="shT"></h3><div class="chips" id="shO"></div><div id="shF" hidden><label class="f"><span>様子をメモ（自由に）</span><textarea class="i" id="shN" style="min-height:64px" placeholder="例 朝ごはんの後、黄色い泡を1回。その後は元気"></textarea></label><button class="btn" data-act="shSave" style="width:100%">記録する</button></div><p><button class="btn ghost" data-act="shClose">やめる</button></p></div></div>
+<div class="toast" id="toast"><span id="toastT"></span><button data-act="undo">元に戻す</button></div>
+
+<script>
+{
+const KEY='wanko-techo-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const pad=n=>String(n).padStart(2,'0');
+const dk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const WD='日月火水木金土';
+const nowT=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+
+const Q=[
+ {k:'poo',l:'うんち',c:'#9a6b3d',o:['ふつう','やわらかい','下痢','かたい','血が混じる'],bad:['下痢','血が混じる']},
+ {k:'pee',l:'おしっこ',c:'#e3b23c',o:['ふつう','少ない','多い','色が濃い'],bad:['色が濃い']},
+ {k:'food',l:'ごはん',c:'#4f9b6e',o:['完食','半分','少し','食べない'],bad:['食べない']},
+ {k:'walk',l:'散歩',c:'#4a7fc1'},
+ {k:'vomit',l:'吐いた',c:'#d9442f',o:['少し','たくさん','泡・黄色い液','ごはんごと','毛玉・草'],free:true,bad:['少し','たくさん','泡・黄色い液']},
+ {k:'med',l:'お薬',c:'#8a63c6'}
+];
+const QM=Object.fromEntries(Q.map(q=>[q.k,q]));
+const MOODS=['元気','ふつう','いまいち','ぐったり'];
+
+const FORMS=[
+ {s:'profile',t:'わんこのプロフィール',f:[['name','名前'],['breed','犬種'],['birth','誕生日','date'],['sex','性別','sel',['','オス','メス']],['neuter','避妊・去勢','sel',['','済み','まだ']],['chip','マイクロチップ番号','text','numeric'],['allergy','アレルギー・苦手なもの','area']]},
+ {s:'ins',t:'ペット保険',f:[['co','保険会社'],['plan','プラン名'],['no','証券番号'],['rate','補償割合','text','','例 70%'],['start','保険の開始日','date'],['end','満了日（更新日）','date'],['limit','年間の限度・回数','text','','例 通院20日まで'],['tel','保険会社の電話','tel'],['how','請求のしかた','area','','例 窓口精算できる／アプリで領収書を送る']]},
+ {s:'clinic',t:'かかりつけ病院',f:[['name','病院名'],['tel','電話','tel'],['hours','診察時間','text','','例 9-12時 / 16-19時'],['off','休診日'],['addr','住所'],['er','夜間・休日の救急病院','area']]},
+ {s:'emerg',t:'緊急連絡先・預け先',f:[['who','名前・続柄'],['tel','電話','tel'],['note','メモ','area']]}
+];
+const LISTS={
+ vacs:{f:[['name','項目','vac'],['last','前回','date'],['next','次回','date']],sort:(a,b)=>(a.next||'0').localeCompare(b.next||'0')},
+ meds:{f:[['name','薬の名前'],['how','飲ませ方','text','','例 朝夕に1錠'],['until','いつまで','date']],sort:null},
+ visits:{f:[['date','日付','date'],['place','病院'],['what','内容・診断','area'],['cost','費用（円）','text','numeric'],['claim','保険の請求','sel',['','まだ','請求した','受け取り済み']]],sort:(a,b)=>(b.date||'').localeCompare(a.date||'')}
+};
+
+const blank=()=>({profile:{},ins:{},clinic:{},emerg:{},days:{},asks:[],vacs:[],meds:[],visits:[]});
+function sampleData(){
+  const S=blank(),t=new Date();S.sample=true;
+  S.profile={name:'はな',breed:'トイプードル',birth:'2021-05-14',sex:'メス',neuter:'済み',allergy:'鶏肉で皮膚がかゆくなる'};
+  S.ins={co:'〇〇ペット保険',plan:'通院あり70%',rate:'70%',end:dk(new Date(t.getFullYear()+1,2,31)),how:'病院の窓口で保険証を出す'};
+  S.clinic={name:'みどり動物病院',hours:'9-12時 / 16-19時',off:'木曜・日曜午後'};
+  for(let i=6;i>=0;i--){const d=new Date(t);d.setDate(d.getDate()-i);
+    S.days[dk(d)]={log:[{id:uid(),k:'walk',t:'07:10'},{id:uid(),k:'poo',o:i==2?'やわらかい':'ふつう',t:'07:30'},{id:uid(),k:'food',o:i==2?'半分':'完食',t:'08:00'},{id:uid(),k:'pee',o:'ふつう',t:'12:40'}],w:i%3==0?String(4.2-i*.01).slice(0,4):'',mood:i==2?'いまいち':'元気',memo:i==2?'夕方に草を食べていた':''};}
+  S.asks=[{id:uid(),x:'最近よく前足をなめる',ans:''},{id:uid(),x:'歯石は取った方がいい？',ans:'今はまだ大丈夫。毎日の歯みがきを続けて、1年後にまた見る',date:'2026-10-03'},{id:uid(),x:'耳の薬はいつまで続ける？',ans:'2週間続けて、赤みが引いたら終わりでOK',date:'2026-10-03'},{id:uid(),x:'体重は今のままでいい？',ans:'理想は4kg前後。おやつを少し減らす',date:'2026-04-20'}];
+  const nx=new Date(t);nx.setDate(nx.getDate()+12);
+  S.vacs=[{id:uid(),name:'混合ワクチン',last:'2025-12-10',next:dk(nx)},{id:uid(),name:'狂犬病ワクチン',last:'2026-04-20',next:'2027-04-20'}];
+  S.visits=[{id:uid(),date:'2026-10-03',place:'みどり動物病院',what:'外耳炎。点耳薬',cost:'4800',claim:'受け取り済み'}];
+  return S;
+}
+let S;
+try{const t=localStorage.getItem(KEY);S=t?JSON.parse(t):null}catch(e){S=null}
+if(!S||typeof S!=='object')S=sampleData();
+for(const [k,v] of Object.entries(blank()))if(!(k in S))S[k]=v;
+if(S.sample&&S.profile.name==='こむぎ')S.profile.name='はな';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+let cur=new Date();
+const day=k=>S.days[k]||(S.days[k]={log:[],w:'',mood:'',memo:''});
+const curK=()=>dk(cur);
+const isToday=()=>curK()===dk(new Date());
+
+function age(b){if(!b)return'';const d=new Date(b+'T00:00'),n=new Date();let m=(n.getFullYear()-d.getFullYear())*12+n.getMonth()-d.getMonth();if(n.getDate()<d.getDate())m--;if(m<0)return'';return m<12?m+'か月':Math.floor(m/12)+'歳'+(m%12?m%12+'か月':'')}
+function lastW(){const ks=Object.keys(S.days).sort().reverse();for(const k of ks){const w=S.days[k].w;if(w)return w}return''}
+function renderHead(){
+  const p=S.profile;$('hName').textContent=p.name||'わんこ手帳';
+  $('hSub').textContent=[p.breed,age(p.birth),lastW()&&lastW()+'kg'].filter(Boolean).join('・')||'まずは「情報」タブで名前を入れてください';
+  $('sampleBar').innerHTML=S.sample?'<div class="sample"><span>いまはサンプルの記録を表示しています</span><button class="btn" data-act="reset">消して使い始める</button></div>':'';
+}
+function renderToday(){
+  const k=curK(),d=day(k),dt=cur;
+  $('dayLabel').textContent=(isToday()?'今日 ':'')+(dt.getMonth()+1)+'/'+dt.getDate()+'（'+WD[dt.getDay()]+'）';
+  const cnt={};d.log.forEach(e=>cnt[e.k]=(cnt[e.k]||0)+1);
+  $('quick').innerHTML=Q.map(q=>`<button data-q="${q.k}"><span><i class="dot" style="background:${q.c}"></i> ${q.l}</span><span class="count">${cnt[q.k]?cnt[q.k]+'回':'タップで記録'}</span></button>`).join('');
+  const L=[...d.log].sort((a,b)=>(a.t||'').localeCompare(b.t||''));
+  $('log').innerHTML=L.length?L.map(e=>{const q=QM[e.k]||{l:e.k,c:'#999'},bad=q.bad&&(e.o||'').split('・').some(o=>q.bad.includes(o));
+    return `<li><i class="dot" style="background:${q.c}"></i><input type="time" value="${esc(e.t)}" data-log="${esc(e.id)}" aria-label="時刻"><span class="t">${esc(q.l)}${e.o?` <span class="${bad?'bad':''}">${esc(e.o)}</span>`:''}${e.n?`<br><span class="note">${esc(e.n)}</span>`:''}</span><button class="x" data-del="log" data-id="${esc(e.id)}" aria-label="消す">×</button></li>`}).join(''):'<li class="empty">まだ記録がありません。上のボタンをタップ。</li>';
+  $('mood').innerHTML=MOODS.map(m=>`<button class="chip${d.mood===m?' on':''}" data-mood="${m}">${m}</button>`).join('');
+  $('dW').value=d.w||'';$('dMemo').value=d.memo||'';
+}
+function card(list,r){
+  const def=LISTS[list];let extra='';
+  if(list==='vacs'&&r.next){const n=Math.round((new Date(r.next+'T00:00')-new Date(dk(new Date())+'T00:00'))/864e5);
+    extra=n<0?`<span class="badge warn">${-n}日すぎています</span>`:n<=30?`<span class="badge warn">あと${n}日</span>`:`<span class="badge ok">あと${n}日</span>`}
+  if(list==='meds'&&r.until&&r.until<dk(new Date()))extra='<span class="badge">終了</span>';
+  return `<div class="card"><button class="x" data-del="${list}" data-id="${esc(r.id)}" aria-label="消す">×</button>${def.f.map(f=>field(f,r[f[0]],`data-l="${list}" data-i="${esc(r.id)}" data-f="${f[0]}"`)).join('')}${extra}</div>`;
+}
+const VAC=['狂犬病ワクチン','混合ワクチン','フィラリア予防','ノミ・ダニ予防','健康診断','歯のチェック','爪切り・トリミング'];
+function field([n,l,t='text',x,ph],v,attr){
+  const P=ph?` placeholder="${esc(ph)}"`:'';
+  let inp;
+  if(t==='vac'){const id=(attr.match(/data-i="([^"]*)"/)||[])[1],custom=v===''?false:!VAC.includes(v),r=S.vacs.find(z=>z.id===id)||{},other=custom||r.other;
+    inp=`<select class="i" data-vsel="${id}"><option value="">選んでください</option>${VAC.map(o=>`<option${o===v&&!other?' selected':''}>${o}</option>`).join('')}<option value="__other"${other?' selected':''}>その他（自由に入力）</option></select>`+(other?`<input class="i" style="margin-top:8px" ${attr} value="${esc(v)}" placeholder="例 レプトスピラ">`:'');
+    return `<label class="f"><span>${esc(l)}</span>${inp}</label>`}
+  if(t==='area')inp=`<textarea class="i" ${attr}${P} style="min-height:64px">${esc(v)}</textarea>`;
+  else if(t==='sel')inp=`<select class="i" ${attr}>${x.map(o=>`<option${o===(v||'')?' selected':''} value="${esc(o)}">${o||'—'}</option>`).join('')}</select>`;
+  else inp=`<input class="i" type="${t}" ${attr} value="${esc(v)}"${x?` inputmode="${x}"`:''}${P}>`;
+  return `<label class="f"><span>${esc(l)}</span>${inp}</label>`;
+}
+function renderVet(){
+  const askCard=a=>`<div class="card ask${a.ans?' done':''}"><button class="x" data-del="asks" data-id="${esc(a.id)}" aria-label="消す">×</button><b>${esc(a.x)}</b><label class="f"><span>先生の回答${a.date?'（'+esc(a.date.slice(5).replace('-','/'))+'）':''}</span><textarea class="i" data-ans="${esc(a.id)}" placeholder="聞いたらここにメモ" style="min-height:56px">${esc(a.ans)}</textarea></label></div>`;
+  const open=S.asks.filter(a=>!a.ans),done=S.asks.filter(a=>a.ans).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  $('asks').innerHTML=open.length?open.map(askCard).join(''):'<p class="empty">思いついたら上に書いておきましょう。回答を書くと「質問ノート」に移ります。</p>';
+  $('qaLink').innerHTML=done.length?`<a class="btn ghost" href="#qa" style="display:inline-flex;align-items:center;text-decoration:none">これまでの回答 ${done.length}件を見る →</a>`:'';
+  const rows=[];
+  const RNG=[[7,'7日'],[14,'2週間'],[30,'1か月'],[90,'3か月'],['all','ぜんぶ'],['c','期間を指定']];
+  $('rng').innerHTML=RNG.map(([v,l])=>`<button class="chip${String(rng)===String(v)?' on':''}" data-rng="${v}">${l}</button>`).join('')+`<span style="flex-basis:100%;height:0"></span><button class="chip${memoOnly?' on':''}" data-memo="1">メモがある日だけ</button>`;
+  $('rngC').hidden=rng!=='c';
+  const today=dk(new Date());let from,to=today;
+  if(rng==='c'){from=$('rFrom').value||today;to=$('rTo').value||today}
+  else if(rng==='all')from='0000';
+  else{const d=new Date();d.setDate(d.getDate()-rng+1);from=dk(d)}
+  const keys=Object.keys(S.days).filter(k=>k>=from&&k<=to&&(memoOnly?S.days[k].memo:(S.days[k].log.length||S.days[k].w||S.days[k].mood||S.days[k].memo))).sort().reverse();
+  $('rngInfo').textContent=keys.length?keys.length+'日分の記録':'';
+  for(const k of keys){const d=new Date(k+'T00:00'),D=S.days[k];
+    const poo=D.log.filter(e=>e.k==='poo'),pb=poo.filter(e=>QM.poo.bad.includes(e.o)).map(e=>e.o),VO=D.log.filter(e=>e.k==='vomit'),vo=VO.length,vd=VO.map(e=>[e.t,e.o,e.n].filter(Boolean).join(' ')).join(' / '),fo=D.log.filter(e=>e.k==='food').map(e=>e.o).filter(o=>o&&o!=='完食');
+    rows.push(`<tr><td class="dt">${d.getFullYear()!==new Date().getFullYear()?d.getFullYear()+'/':''}${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})</td><td data-l="うんち">${poo.length}回${pb.length?` <span class="bad">${esc(pb.join('・'))}</span>`:''}</td><td data-l="吐いた" class="${vo?'bad':''}">${vo?vo+'回':''}${vd?`<br><span style="font-weight:400">${esc(vd)}</span>`:''}</td><td data-l="ごはん">${esc(fo.join('・'))}</td><td data-l="体重" class="n">${D.w?esc(D.w)+'kg':''}</td><td data-l="体調">${esc(D.mood)}</td><td data-l="メモ">${esc(D.memo)}</td></tr>`)}
+  $('week').innerHTML=rows.length?'<thead><tr><th>日付</th><th>うんち</th><th>吐いた</th><th>ごはん</th><th>体重</th><th>体調</th><th>メモ</th></tr></thead><tbody>'+rows.join('')+'</tbody>':'<tbody><tr><td class="empty">まだ記録がありません</td></tr></tbody>';
+  for(const l of Object.keys(LISTS)){const arr=[...S[l]];if(LISTS[l].sort)arr.sort(LISTS[l].sort);
+    $(l).innerHTML=arr.map(r=>card(l,r)).join('')+`<button class="add" data-add="${l}">＋ 追加</button>`}
+}
+function renderQA(){
+  const q=$('qaQ').value.trim(),done=S.asks.filter(a=>a.ans).filter(a=>!q||(a.x+' '+a.ans).includes(q)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  let last='',out='';
+  for(const a of done){const d=a.date||'';if(d!==last){last=d;out+=`<h3 class="sub">${d?esc(d.replace(/-/g,'/')):'日付なし'}</h3>`}
+    out+=`<div class="card ask"><button class="x" data-del="asks" data-id="${esc(a.id)}" aria-label="消す">×</button><b>Q. ${esc(a.x)}</b><label class="f"><span>先生の回答</span><textarea class="i" data-ans="${esc(a.id)}" style="min-height:56px">${esc(a.ans)}</textarea></label><label class="f"><span>聞いた日</span><input class="i" type="date" data-adate="${esc(a.id)}" value="${esc(a.date)}"></label></div>`}
+  $('qaList').innerHTML=out||`<p class="empty">${q?'見つかりませんでした':'まだありません。「病院」タブで質問に回答を書くと、ここにたまっていきます。'}</p>`;
+}
+function renderInfo(){
+  $('forms').innerHTML=FORMS.map(F=>`<h2>${F.t}</h2><div class="card">${F.f.map(f=>field(f,S[F.s][f[0]],`data-s="${F.s}" data-f="${f[0]}"`)).join('')}</div>`).join('');
+}
+function renderAll(){renderHead();renderToday();renderVet();renderQA();renderInfo()}
+
+const TABS=['today','vet','qa','info'];
+function route(){const t=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'today';
+  TABS.forEach(x=>{$(x).classList.toggle('on',x===t);document.querySelector(`[data-tab="${x}"]`).classList.toggle('on',x===t)});
+  if(t==='vet')renderVet();if(t==='qa')renderQA();window.scrollTo(0,0)}
+
+let rng=7,memoOnly=false,sheetQ=null,undoBuf=null,toastTimer=0;
+function addLog(k,o,n){day(curK()).log.push({id:uid(),k,o:o||'',n:n||'',t:isToday()?nowT():'12:00'});save();renderToday();renderHead()}
+function openSheet(q){sheetQ=q;$('shT').textContent=q.l+'のようす';$('shF').hidden=!q.free;$('shN').value='';$('shO').innerHTML=q.o.map(o=>`<button class="chip" data-opt="${esc(o)}">${esc(o)}</button>`).join('');$('sheet').classList.add('on')}
+function closeSheet(){$('sheet').classList.remove('on');sheetQ=null}
+function toast(msg){$('toastT').textContent=msg;$('toast').classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('on'),5000)}
+function remove(list,id){
+  const arr=list==='log'?day(curK()).log:S[list],i=arr.findIndex(r=>r.id===id);if(i<0)return;
+  undoBuf={arr,item:arr[i],i};arr.splice(i,1);save();list==='log'?renderToday():(renderVet(),renderQA());renderHead();toast('消しました');
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
+  if(ds.q){const q=QM[ds.q];q.o?openSheet(q):addLog(q.k)}
+  else if(ds.opt&&sheetQ){if(sheetQ.free){b.classList.toggle('on')}else{addLog(sheetQ.k,ds.opt);closeSheet()}}
+  else if(ds.memo){memoOnly=!memoOnly;renderVet()}
+  else if(ds.rng){rng=isNaN(ds.rng)?ds.rng:+ds.rng;if(rng==='c'&&!$('rFrom').value){const d=new Date();d.setMonth(d.getMonth()-1);$('rFrom').value=dk(d);$('rTo').value=dk(new Date())}renderVet()}
+  else if(ds.mood){const d=day(curK());d.mood=d.mood===ds.mood?'':ds.mood;save();renderToday()}
+  else if(ds.del)remove(ds.del,ds.id);
+  else if(ds.add){S[ds.add].unshift({id:uid()});save();renderVet();const f=$(ds.add).querySelector('.i');f&&f.focus()}
+  else if(ds.act){const a=ds.act;
+    if(a==='prev'||a==='next'){cur.setDate(cur.getDate()+(a==='prev'?-1:1));renderToday()}
+    else if(a==='shClose')closeSheet();
+    else if(a==='shSave'&&sheetQ){const o=[...$('shO').querySelectorAll('.chip.on')].map(x=>x.dataset.opt).join('・'),n=$('shN').value.trim();if(!o&&!n){toast('様子を選ぶか、メモを書いてください');return}addLog(sheetQ.k,o,n);closeSheet()}
+    else if(a==='undo'&&undoBuf){undoBuf.arr.splice(undoBuf.i,0,undoBuf.item);undoBuf=null;save();renderAll();$('toast').classList.remove('on')}
+    else if(a==='askAdd'){const v=$('askIn').value.trim();if(v){S.asks.unshift({id:uid(),x:v,ans:''});$('askIn').value='';save();renderVet()}}
+    else if(a==='reset'){if(b.textContent!=='本当に消す？'){b.textContent='本当に消す？';return}S=blank();save();cur=new Date();renderAll()}
+    else if(a==='exp'){const t=JSON.stringify(S);$('bk').value=t;$('bk').select();
+      try{navigator.clipboard.writeText(t).then(()=>toast('コピーしました'),()=>toast('下の文字を長押ししてコピーしてください'))}catch(err){toast('下の文字を長押ししてコピーしてください')}}
+    else if(a==='imp'){let d;try{d=JSON.parse($('bk').value)}catch(err){toast('貼り付けた文字が正しくありません');return}
+      if(!d||typeof d!=='object'||!d.days){toast('わんこ手帳のデータではないようです');return}
+      if(b.textContent!=='上書きしてOK？'){b.textContent='上書きしてOK？';return}
+      S=Object.assign(blank(),d);save();b.textContent='貼り付けて復元';renderAll();toast('復元しました')}
+  }
+});
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.log){renderToday()}
+  if(t.dataset.vsel){const r=S.vacs.find(z=>z.id===t.dataset.vsel);if(!r)return;
+    if(t.value==='__other'){r.other=true;if(VAC.includes(r.name))r.name=''}else{r.other=false;r.name=t.value}
+    save();renderVet();if(r.other){const f=document.querySelector(`input[data-i="${r.id}"][data-f="name"]`);f&&f.focus()}}
+});
+document.addEventListener('input',e=>{const t=e.target,ds=t.dataset;
+  if(ds.d){day(curK())[ds.d]=t.value;if(ds.d==='w')renderHead()}
+  else if(ds.ans){const a=S.asks.find(x=>x.id===ds.ans);if(a){a.ans=t.value;if(t.value&&!a.date)a.date=dk(new Date())}}
+  else if(ds.adate){const a=S.asks.find(x=>x.id===ds.adate);if(a)a.date=t.value}
+  else if(ds.log){const r=day(curK()).log.find(x=>x.id===ds.log);if(r)r.t=t.value}
+  else if(ds.s){S[ds.s][ds.f]=t.value;if(ds.s==='profile')renderHead()}
+  else if(ds.l){const r=S[ds.l].find(x=>x.id===ds.i);if(r)r[ds.f]=t.value}
+  else return;
+  save();
+});
+$('qaQ').addEventListener('input',renderQA);
+$('rFrom').addEventListener('change',renderVet);$('rTo').addEventListener('change',renderVet);
+$('askIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();document.querySelector('[data-act="askAdd"]').click()}});
+window.addEventListener('hashchange',route);
+renderAll();route();
+}
+</script>
+</body>
+</html>
